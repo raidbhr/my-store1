@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>إتمام الشراء</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif; direction:rtl; background:#f8f9fa; margin:0; padding:20px;}
+form{max-width:400px;margin:auto;background:white;padding:20px;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.1);}
+label, p{display:block;margin-top:15px;font-weight:bold;}
+input, select, button{width:100%;padding:10px;margin-top:5px;border-radius:5px;border:1px solid #ccc;font-size:14px;}
+.btn{border:none;background:#28a745;color:white;font-size:16px;border-radius:8px;cursor:pointer;}
+.btn:hover{background:#218838;}
+.summary{margin-top:20px;padding:10px;background:#f1f1f1;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<h2>إتمام الشراء</h2>
+<form id="checkoutForm" action="https://formspree.io/f/xvgqjbed" method="POST">
+  <label>الاسم:</label>
+  <input type="text" name="firstName" required>
+
+  <label>اللقب:</label>
+  <input type="text" name="lastName" required>
+
+  <label>الولاية:</label>
+  <select name="wilaya" required>
+    <option value="">اختر ولايتك</option>
+    <option value="01">أدرار</option>
+    <option value="02">الشلف</option>
+    <option value="03">الأغواط</option>
+    <option value="04">أم البواقي</option>
+    <option value="05">باتنة</option>
+    <option value="06">بجاية</option>
+    <option value="07">بسكرة</option>
+    <option value="08">بشار</option>
+    <option value="09">البليدة</option>
+    <option value="10">البويرة</option>
+    <option value="11">تمنراست</option>
+    <option value="12">تبسة</option>
+    <option value="13">تلمسان</option>
+    <option value="14">تيارت</option>
+    <option value="15">تيزي وزو</option>
+    <option value="16">الجزائر</option>
+    <option value="17">الجلفة</option>
+    <option value="18">جيجل</option>
+    <option value="19">سطيف</option>
+    <option value="20">سعيدة</option>
+    <option value="21">سكيكدة</option>
+    <option value="22">سيدي بلعباس</option>
+    <option value="23">عنابة</option>
+    <option value="24">قالمة</option>
+    <option value="25">قسنطينة</option>
+    <option value="26">المدية</option>
+    <option value="27">مستغانم</option>
+    <option value="28">المسيلة</option>
+    <option value="29">معسكر</option>
+    <option value="30">ورقلة</option>
+    <option value="31">وهران</option>
+    <option value="32">البيض</option>
+    <option value="33">إليزي</option>
+    <option value="34">برج بوعريريج</option>
+    <option value="35">بومرداس</option>
+    <option value="36">الطارف</option>
+    <option value="37">تندوف</option>
+    <option value="38">تسمسيلت</option>
+    <option value="39">الوادي</option>
+    <option value="40">خنشلة</option>
+    <option value="41">سوق أهراس</option>
+    <option value="42">تيبازة</option>
+    <option value="43">ميلة</option>
+    <option value="44">عين الدفلى</option>
+    <option value="45">النعامة</option>
+    <option value="46">عين تموشنت</option>
+    <option value="47">غرداية</option>
+    <option value="48">غليزان</option>
+    <option value="49">تيميمون</option>
+    <option value="50">برج باجي مختار</option>
+    <option value="51">أولاد جلال</option>
+    <option value="52">بني عباس</option>
+    <option value="53">إن صالح</option>
+    <option value="54">إن قزام</option>
+    <option value="55">تقرت</option>
+    <option value="56">جانت</option>
+    <option value="57">المغير</option>
+    <option value="58">المنيعة</option>
+  </select>
+
+  <label>العنوان:</label>
+  <input type="text" name="address" required>
+
+  <div>
+    <label>طريقة التوصيل:</label>
+    <input type="radio" name="delivery" value="600" required> إلى المنزل (600 دج)<br>
+    <input type="radio" name="delivery" value="450"> إلى المكتب (450 دج)
+  </div>
+
+  <div class="summary">
+    <p>🛒 المنتجات المختارة: <span id="cartItems"></span></p>
+    <p>💰 مجموع المنتجات: <span id="cartTotal">0</span> دج</p>
+    <p>🚚 سعر التوصيل: <span id="deliveryCost">0</span> دج</p>
+    <hr>
+    <p><strong>المجموع الكلي: <span id="finalTotal">0</span> دج</strong></p>
+  </div>
+
+  <!-- حقول مخفية لإرسال Formspree -->
+  <input type="hidden" name="products" id="productsField">
+  <input type="hidden" name="total" id="totalField">
+
+  <button type="submit" class="btn">تأكيد الطلب</button>
+</form>
+
+<script>
+let cartProducts = JSON.parse(localStorage.getItem("cartProducts")) || [];
+let cartTotal = cartProducts.reduce((sum,p)=>sum+p.price,0);
+
+document.getElementById("cartTotal").textContent = cartTotal;
+document.getElementById("cartItems").textContent = cartProducts.map(p=>p.name + " (" + p.price + " دج)").join(", ");
+document.getElementById("productsField").value = cartProducts.map(p=>p.name + " (" + p.price + " دج)").join(", ");
+document.getElementById("totalField").value = cartTotal;
+
+let deliveryCost = 0;
+document.querySelectorAll("input[name='delivery']").forEach(radio => {
+  radio.addEventListener("change", function() {
+    deliveryCost = parseInt(this.value);
+    document.getElementById("deliveryCost").textContent = deliveryCost;
+    document.getElementById("finalTotal").textContent = cartTotal + deliveryCost;
+    document.getElementById("totalField").value = cartTotal + deliveryCost;
+  });
+});
+</script>
+
+</body>
+</html>
